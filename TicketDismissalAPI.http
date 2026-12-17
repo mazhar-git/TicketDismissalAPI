@@ -1,0 +1,6 @@
+@TicketDismissalAPI_HostAddress = http://localhost:5163
+
+GET {{TicketDismissalAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
