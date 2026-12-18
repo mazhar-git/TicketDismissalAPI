@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -29,10 +29,7 @@ namespace TicketDismissalAPI.Controllers
                 if (studentId != currentStudentId)
                     return Forbid();
             }
-            else if (!int.TryParse(
-                         User.FindFirst(ClaimTypes.Role)?.Value,
-                         out var adminRoleId) ||
-                     adminRoleId <= 0)
+            else if (!User.IsInRole("Admin"))
             {
                 return Forbid();
             }
@@ -282,6 +279,7 @@ namespace TicketDismissalAPI.Controllers
             $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
 
         // POST: api/studentcourse
+        [Authorize(Policy = "Admin")]
         [HttpPost]
         public async Task<ActionResult<StudentCourseDto>> Create(StudentCourseCreateDto dto)
         {
@@ -344,6 +342,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // PUT: api/studentcourse/5
+        [Authorize(Policy = "Admin")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Update(int id, StudentCourseCreateDto dto)
         {
@@ -404,6 +403,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // DELETE: api/studentcourse/5
+        [Authorize(Policy = "Admin")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id)
         {

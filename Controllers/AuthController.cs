@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TicketDismissalAPI.Data;
@@ -24,6 +25,7 @@ namespace TicketDismissalAPI.Controllers
             _passwordHasher = new PasswordHasher<User>();
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(UserLoginDto request)
         {
@@ -36,6 +38,9 @@ namespace TicketDismissalAPI.Controllers
             var result = _passwordHasher.VerifyHashedPassword(user, user.nPassword, request.nPassword);
 
             if (result == PasswordVerificationResult.Failed)
+                return Unauthorized("Invalid username or password");
+
+            if (!user.bIsActive)
                 return Unauthorized("Invalid username or password");
 
             var token = _jwtService.GenerateToken(user);

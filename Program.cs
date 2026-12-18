@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -30,7 +31,17 @@ builder.Services.AddScoped<IJwtService, JwtService>();
 var jwt =
     builder.Configuration
         .GetSection("JwtSettings")
-        .Get<JwtSettings>()!;
+        .Get<JwtSettings>();
+
+// The signing key must come from user-secrets or environment variables
+// (JwtSettings__SecretKey), never from a committed file. Fail fast if it is
+// missing or too short to be safe for HMAC-SHA256.
+if (jwt is null || string.IsNullOrWhiteSpace(jwt.SecretKey) || jwt.SecretKey.Length < 32)
+{
+    throw new InvalidOperationException(
+        "JwtSettings:SecretKey is missing or shorter than 32 characters. " +
+        "Set it with user-secrets or the JwtSettings__SecretKey environment variable.");
+}
 builder.Services
 .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 .AddJwtBearer(options =>
@@ -52,7 +63,16 @@ builder.Services
                     Encoding.UTF8.GetBytes(jwt.SecretKey))
         };
 });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // Every endpoint requires a signed-in user unless it opts out with [AllowAnonymous].
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+
+    // Back-office staff. JwtService adds the "Admin" role to staff tokens only.
+    options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
+});
 
 // ✅ Add CORS policy
 builder.Services.AddCors(options =>

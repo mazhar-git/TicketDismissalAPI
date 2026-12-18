@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TicketDismissalAPI.Data;
 using TicketDismissalAPI.Models;
@@ -8,6 +9,7 @@ namespace TicketDismissalAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = "Admin")]
     public class StateController : ControllerBase
     {
         private readonly AppDbContext _context;

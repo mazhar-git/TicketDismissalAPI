@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -25,6 +25,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // GET: api/student?search=john&active=true
+        [Authorize(Policy = "Admin")]
         [HttpGet]
         public async Task<ActionResult<IEnumerable<StudentDto>>> GetStudents(
             [FromQuery] string? search,
@@ -79,10 +80,7 @@ namespace TicketDismissalAPI.Controllers
                 if (id != currentStudentId)
                     return Forbid();
             }
-            else if (!int.TryParse(
-                         User.FindFirst(ClaimTypes.Role)?.Value,
-                         out var adminRoleId) ||
-                     adminRoleId <= 0)
+            else if (!User.IsInRole("Admin"))
             {
                 return Forbid();
             }
@@ -110,6 +108,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // POST: api/student (admin creates manually — no password set)
+        [Authorize(Policy = "Admin")]
         [HttpPost]
         public async Task<ActionResult<StudentDto>> CreateStudent(StudentUpdateDto dto)
         {
@@ -143,6 +142,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // PUT: api/student/5
+        [Authorize(Policy = "Admin")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateStudent(int id, StudentUpdateDto dto)
         {
@@ -170,6 +170,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // DELETE: api/student/5
+        [Authorize(Policy = "Admin")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteStudent(int id)
         {

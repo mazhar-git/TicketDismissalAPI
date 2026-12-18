@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -25,6 +25,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // GET: api/portal/states
+        [AllowAnonymous]
         [HttpGet("states")]
         public async Task<ActionResult<IEnumerable<PortalStateDto>>> GetStates()
         {
@@ -45,6 +46,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // GET: api/portal/courses/44
+        [AllowAnonymous]
         [HttpGet("courses/{stateId:int}")]
         public async Task<ActionResult<IEnumerable<PortalCourseDto>>> GetCourses(int stateId)
         {
@@ -65,6 +67,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // GET: api/portal/delivery/44
+        [AllowAnonymous]
         [HttpGet("delivery/{stateId:int}")]
         public async Task<ActionResult<IEnumerable<PortalDeliveryDto>>> GetDelivery(int stateId)
         {
@@ -89,6 +92,7 @@ namespace TicketDismissalAPI.Controllers
             return Ok(list);
         }
         // GET: api/portal/options
+        [AllowAnonymous]
         [HttpGet("options")]
         public async Task<ActionResult<IEnumerable<PortalOptionDto>>> GetOptions()
         {
@@ -109,6 +113,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // add this action:
+        [AllowAnonymous]
         [HttpPost("order")]
         public async Task<ActionResult<PortalOrderResponseDto>> PlaceOrder(PortalOrderDto dto)
         {
@@ -120,13 +125,10 @@ namespace TicketDismissalAPI.Controllers
             var student = await _context.Students
                 .FirstOrDefaultAsync(s => s.nEmail == email);
 
-            if (student != null &&
-                (!string.IsNullOrWhiteSpace(student.nPassword) ||
-                 student.bPassChanged == true))
-                return Conflict(new { message = "An account already exists for this email. Please log in before placing another order." });
-
-            if (student != null && (student.bIsLocked || !student.bIsActive))
-                return Conflict(new { message = "This student account is unavailable. Please contact support." });
+            // Anonymous callers must never receive a setup token for a student record that
+            // already exists: that would let anyone who knows an email take over the account.
+            if (student != null)
+                return Conflict(new { message = "An account already exists for this email. Please log in, or contact support to finish setting it up." });
 
             if (student == null)
             {

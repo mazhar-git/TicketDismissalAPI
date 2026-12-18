@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -28,6 +28,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // POST: api/studentauth/register
+        [AllowAnonymous]
         [HttpPost("register")]
         public async Task<IActionResult> Register(StudentRegisterDto dto)
         {
@@ -58,6 +59,7 @@ namespace TicketDismissalAPI.Controllers
         }
 
         // POST: api/studentauth/login
+        [AllowAnonymous]
         [HttpPost("login")]
         public async Task<IActionResult> Login(StudentLoginDto request)
         {

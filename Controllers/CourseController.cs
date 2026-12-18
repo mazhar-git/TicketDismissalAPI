@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using TicketDismissalAPI.Data;
 using TicketDismissalAPI.DTO.Course;
@@ -9,6 +10,7 @@ namespace TicketDismissalAPI.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Policy = "Admin")]
     public class CourseController : ControllerBase
     {
         private readonly AppDbContext _context;

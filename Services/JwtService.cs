@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -29,7 +29,9 @@ namespace TicketDismissalAPI.Services
                 new(ClaimTypes.Name, $"{user.vName}"),
                 new(ClaimTypes.Email, user.vEmail),
 
-                new(ClaimTypes.Role, user.vRoleID.ToString())
+                new(ClaimTypes.Role, user.vRoleID.ToString()),
+                // Added after the numeric role so existing FindFirst(Role) logic is unchanged.
+                new(ClaimTypes.Role, "Admin")
             };
 
             var key = new SymmetricSecurityKey(

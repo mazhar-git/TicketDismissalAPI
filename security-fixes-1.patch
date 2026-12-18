@@ -1,0 +1,480 @@
+diff --git a/Controllers/AuthController.cs b/Controllers/AuthController.cs
+index bd9cb08..433c5ca 100644
+--- a/Controllers/AuthController.cs
++++ b/Controllers/AuthController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Identity;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+@@ -24,6 +25,7 @@ namespace TicketDismissalAPI.Controllers
+             _passwordHasher = new PasswordHasher<User>();
+         }
+ 
++        [AllowAnonymous]
+         [HttpPost("login")]
+         public async Task<IActionResult> Login(UserLoginDto request)
+         {
+@@ -38,6 +40,9 @@ namespace TicketDismissalAPI.Controllers
+             if (result == PasswordVerificationResult.Failed)
+                 return Unauthorized("Invalid username or password");
+ 
++            if (!user.bIsActive)
++                return Unauthorized("Invalid username or password");
++
+             var token = _jwtService.GenerateToken(user);
+ 
+             var response = new LoginResponseDto
+diff --git a/Controllers/ChapterController.cs b/Controllers/ChapterController.cs
+index 1cff3e4..0bcca29 100644
+--- a/Controllers/ChapterController.cs
++++ b/Controllers/ChapterController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using Microsoft.EntityFrameworkCore;
+ using TicketDismissalAPI.Data;
+@@ -9,6 +10,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class ChapterController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/CourseController.cs b/Controllers/CourseController.cs
+index a3d7a0c..1b3ba4d 100644
+--- a/Controllers/CourseController.cs
++++ b/Controllers/CourseController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+ using TicketDismissalAPI.DTO.Course;
+@@ -9,6 +10,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class CourseController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/MastBillItemController.cs b/Controllers/MastBillItemController.cs
+index d5d70dc..9ef9b8f 100644
+--- a/Controllers/MastBillItemController.cs
++++ b/Controllers/MastBillItemController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+ using TicketDismissalAPI.DTO.MastBillItem;
+@@ -8,6 +9,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class MastBillItemController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/PageController.cs b/Controllers/PageController.cs
+index 0a60e6f..d328a05 100644
+--- a/Controllers/PageController.cs
++++ b/Controllers/PageController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+ using TicketDismissalAPI.DTO.Page;
+@@ -9,6 +10,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class PageController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/PortalController.cs b/Controllers/PortalController.cs
+index 6f317a9..7e61393 100644
+--- a/Controllers/PortalController.cs
++++ b/Controllers/PortalController.cs
+@@ -1,4 +1,4 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using Microsoft.AspNetCore.Authorization;
+ using Microsoft.AspNetCore.Identity;
+@@ -25,6 +25,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // GET: api/portal/states
++        [AllowAnonymous]
+         [HttpGet("states")]
+         public async Task<ActionResult<IEnumerable<PortalStateDto>>> GetStates()
+         {
+@@ -45,6 +46,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // GET: api/portal/courses/44
++        [AllowAnonymous]
+         [HttpGet("courses/{stateId:int}")]
+         public async Task<ActionResult<IEnumerable<PortalCourseDto>>> GetCourses(int stateId)
+         {
+@@ -65,6 +67,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // GET: api/portal/delivery/44
++        [AllowAnonymous]
+         [HttpGet("delivery/{stateId:int}")]
+         public async Task<ActionResult<IEnumerable<PortalDeliveryDto>>> GetDelivery(int stateId)
+         {
+@@ -89,6 +92,7 @@ namespace TicketDismissalAPI.Controllers
+             return Ok(list);
+         }
+         // GET: api/portal/options
++        [AllowAnonymous]
+         [HttpGet("options")]
+         public async Task<ActionResult<IEnumerable<PortalOptionDto>>> GetOptions()
+         {
+@@ -109,6 +113,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // add this action:
++        [AllowAnonymous]
+         [HttpPost("order")]
+         public async Task<ActionResult<PortalOrderResponseDto>> PlaceOrder(PortalOrderDto dto)
+         {
+@@ -120,13 +125,10 @@ namespace TicketDismissalAPI.Controllers
+             var student = await _context.Students
+                 .FirstOrDefaultAsync(s => s.nEmail == email);
+ 
+-            if (student != null &&
+-                (!string.IsNullOrWhiteSpace(student.nPassword) ||
+-                 student.bPassChanged == true))
+-                return Conflict(new { message = "An account already exists for this email. Please log in before placing another order." });
+-
+-            if (student != null && (student.bIsLocked || !student.bIsActive))
+-                return Conflict(new { message = "This student account is unavailable. Please contact support." });
++            // Anonymous callers must never receive a setup token for a student record that
++            // already exists: that would let anyone who knows an email take over the account.
++            if (student != null)
++                return Conflict(new { message = "An account already exists for this email. Please log in, or contact support to finish setting it up." });
+ 
+             if (student == null)
+             {
+diff --git a/Controllers/StateController.cs b/Controllers/StateController.cs
+index 356970b..fa2a7fd 100644
+--- a/Controllers/StateController.cs
++++ b/Controllers/StateController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+ using TicketDismissalAPI.Models;
+@@ -8,6 +9,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class StateController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/StudentAuthController.cs b/Controllers/StudentAuthController.cs
+index b4c7429..2eeb895 100644
+--- a/Controllers/StudentAuthController.cs
++++ b/Controllers/StudentAuthController.cs
+@@ -1,4 +1,4 @@
+-﻿using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Authorization;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Identity;
+ using Microsoft.AspNetCore.Mvc;
+@@ -28,6 +28,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // POST: api/studentauth/register
++        [AllowAnonymous]
+         [HttpPost("register")]
+         public async Task<IActionResult> Register(StudentRegisterDto dto)
+         {
+@@ -58,6 +59,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // POST: api/studentauth/login
++        [AllowAnonymous]
+         [HttpPost("login")]
+         public async Task<IActionResult> Login(StudentLoginDto request)
+         {
+diff --git a/Controllers/StudentController.cs b/Controllers/StudentController.cs
+index a3b4819..8a05214 100644
+--- a/Controllers/StudentController.cs
++++ b/Controllers/StudentController.cs
+@@ -1,4 +1,4 @@
+-﻿using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Authorization;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Identity;
+ using Microsoft.AspNetCore.Mvc;
+@@ -25,6 +25,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // GET: api/student?search=john&active=true
++        [Authorize(Policy = "Admin")]
+         [HttpGet]
+         public async Task<ActionResult<IEnumerable<StudentDto>>> GetStudents(
+             [FromQuery] string? search,
+@@ -79,10 +80,7 @@ namespace TicketDismissalAPI.Controllers
+                 if (id != currentStudentId)
+                     return Forbid();
+             }
+-            else if (!int.TryParse(
+-                         User.FindFirst(ClaimTypes.Role)?.Value,
+-                         out var adminRoleId) ||
+-                     adminRoleId <= 0)
++            else if (!User.IsInRole("Admin"))
+             {
+                 return Forbid();
+             }
+@@ -110,6 +108,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // POST: api/student (admin creates manually — no password set)
++        [Authorize(Policy = "Admin")]
+         [HttpPost]
+         public async Task<ActionResult<StudentDto>> CreateStudent(StudentUpdateDto dto)
+         {
+@@ -143,6 +142,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // PUT: api/student/5
++        [Authorize(Policy = "Admin")]
+         [HttpPut("{id:int}")]
+         public async Task<IActionResult> UpdateStudent(int id, StudentUpdateDto dto)
+         {
+@@ -170,6 +170,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // DELETE: api/student/5
++        [Authorize(Policy = "Admin")]
+         [HttpDelete("{id:int}")]
+         public async Task<IActionResult> DeleteStudent(int id)
+         {
+diff --git a/Controllers/StudentCourseController.cs b/Controllers/StudentCourseController.cs
+index de2d68b..f1a04ec 100644
+--- a/Controllers/StudentCourseController.cs
++++ b/Controllers/StudentCourseController.cs
+@@ -1,4 +1,4 @@
+-﻿using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Authorization;
+ using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using Microsoft.EntityFrameworkCore;
+@@ -29,10 +29,7 @@ namespace TicketDismissalAPI.Controllers
+                 if (studentId != currentStudentId)
+                     return Forbid();
+             }
+-            else if (!int.TryParse(
+-                         User.FindFirst(ClaimTypes.Role)?.Value,
+-                         out var adminRoleId) ||
+-                     adminRoleId <= 0)
++            else if (!User.IsInRole("Admin"))
+             {
+                 return Forbid();
+             }
+@@ -282,6 +279,7 @@ namespace TicketDismissalAPI.Controllers
+             $"{totalSeconds / 60:00}:{totalSeconds % 60:00}";
+ 
+         // POST: api/studentcourse
++        [Authorize(Policy = "Admin")]
+         [HttpPost]
+         public async Task<ActionResult<StudentCourseDto>> Create(StudentCourseCreateDto dto)
+         {
+@@ -344,6 +342,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // PUT: api/studentcourse/5
++        [Authorize(Policy = "Admin")]
+         [HttpPut("{id:int}")]
+         public async Task<IActionResult> Update(int id, StudentCourseCreateDto dto)
+         {
+@@ -404,6 +403,7 @@ namespace TicketDismissalAPI.Controllers
+         }
+ 
+         // DELETE: api/studentcourse/5
++        [Authorize(Policy = "Admin")]
+         [HttpDelete("{id:int}")]
+         public async Task<IActionResult> Delete(int id)
+         {
+diff --git a/Controllers/StudentOrderController.cs b/Controllers/StudentOrderController.cs
+index 6eb210b..849a0fd 100644
+--- a/Controllers/StudentOrderController.cs
++++ b/Controllers/StudentOrderController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+ using TicketDismissalAPI.DTO.StudentOrder;
+@@ -8,6 +9,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class StudentOrderController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/StudentPaymentController.cs b/Controllers/StudentPaymentController.cs
+index 6c19d83..6c40fe5 100644
+--- a/Controllers/StudentPaymentController.cs
++++ b/Controllers/StudentPaymentController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Mvc;
+ using Microsoft.EntityFrameworkCore;
+ using TicketDismissalAPI.Data;
+@@ -9,6 +10,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class StudentPaymentController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Controllers/UsersController.cs b/Controllers/UsersController.cs
+index b98a987..a13e6a7 100644
+--- a/Controllers/UsersController.cs
++++ b/Controllers/UsersController.cs
+@@ -1,4 +1,5 @@
+-﻿using Microsoft.AspNetCore.Http;
++using Microsoft.AspNetCore.Authorization;
++using Microsoft.AspNetCore.Http;
+ using Microsoft.AspNetCore.Identity;
+ using Microsoft.AspNetCore.Mvc;
+ using TicketDismissalAPI.Data;
+@@ -10,6 +11,7 @@ namespace TicketDismissalAPI.Controllers
+ {
+     [Route("api/[controller]")]
+     [ApiController]
++    [Authorize(Policy = "Admin")]
+     public class UsersController : ControllerBase
+     {
+         private readonly AppDbContext _context;
+diff --git a/Program.cs b/Program.cs
+index 321e18f..2560988 100644
+--- a/Program.cs
++++ b/Program.cs
+@@ -1,4 +1,5 @@
+ using Microsoft.AspNetCore.Authentication.JwtBearer;
++using Microsoft.AspNetCore.Authorization;
+ 
+ using Microsoft.EntityFrameworkCore;
+ using Microsoft.IdentityModel.Tokens;
+@@ -30,7 +31,17 @@ builder.Services.AddScoped<IJwtService, JwtService>();
+ var jwt =
+     builder.Configuration
+         .GetSection("JwtSettings")
+-        .Get<JwtSettings>()!;
++        .Get<JwtSettings>();
++
++// The signing key must come from user-secrets or environment variables
++// (JwtSettings__SecretKey), never from a committed file. Fail fast if it is
++// missing or too short to be safe for HMAC-SHA256.
++if (jwt is null || string.IsNullOrWhiteSpace(jwt.SecretKey) || jwt.SecretKey.Length < 32)
++{
++    throw new InvalidOperationException(
++        "JwtSettings:SecretKey is missing or shorter than 32 characters. " +
++        "Set it with user-secrets or the JwtSettings__SecretKey environment variable.");
++}
+ builder.Services
+ .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+ .AddJwtBearer(options =>
+@@ -52,7 +63,16 @@ builder.Services
+                     Encoding.UTF8.GetBytes(jwt.SecretKey))
+         };
+ });
+-builder.Services.AddAuthorization();
++builder.Services.AddAuthorization(options =>
++{
++    // Every endpoint requires a signed-in user unless it opts out with [AllowAnonymous].
++    options.FallbackPolicy = new AuthorizationPolicyBuilder()
++        .RequireAuthenticatedUser()
++        .Build();
++
++    // Back-office staff. JwtService adds the "Admin" role to staff tokens only.
++    options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
++});
+ 
+ // ✅ Add CORS policy
+ builder.Services.AddCors(options =>
+diff --git a/SECURITY-SETUP.md b/SECURITY-SETUP.md
+new file mode 100644
+index 0000000..f7c9f54
+--- /dev/null
++++ b/SECURITY-SETUP.md
+@@ -0,0 +1,14 @@
++# Local setup (secrets are no longer stored in the repo)
++
++The API refuses to start without a JWT signing key of at least 32 characters.
++
++```bash
++dotnet user-secrets init
++dotnet user-secrets set "JwtSettings:SecretKey" "<new random value, 32+ chars>"
++dotnet user-secrets set "ConnectionStrings:DefaultConnection" "<connection string for a least-privilege SQL login, not sa>"
++```
++
++On a server, use environment variables instead: `JwtSettings__SecretKey` and
++`ConnectionStrings__DefaultConnection`.
++
++Staff (admin) tokens now carry an `Admin` role. Admins must log in again after this change.
+diff --git a/Services/JwtService.cs b/Services/JwtService.cs
+index 7cfce62..71808e7 100644
+--- a/Services/JwtService.cs
++++ b/Services/JwtService.cs
+@@ -1,4 +1,4 @@
+-﻿using Microsoft.Extensions.Options;
++using Microsoft.Extensions.Options;
+ using Microsoft.IdentityModel.Tokens;
+ using System.IdentityModel.Tokens.Jwt;
+ using System.Security.Claims;
+@@ -29,7 +29,9 @@ namespace TicketDismissalAPI.Services
+                 new(ClaimTypes.Name, $"{user.vName}"),
+                 new(ClaimTypes.Email, user.vEmail),
+ 
+-                new(ClaimTypes.Role, user.vRoleID.ToString())
++                new(ClaimTypes.Role, user.vRoleID.ToString()),
++                // Added after the numeric role so existing FindFirst(Role) logic is unchanged.
++                new(ClaimTypes.Role, "Admin")
+             };
+ 
+             var key = new SymmetricSecurityKey(
+diff --git a/appsettings.json b/appsettings.json
+index 439dd18..5e63675 100644
+--- a/appsettings.json
++++ b/appsettings.json
+@@ -8,10 +8,10 @@
+   "AllowedHosts": "*",
+ 
+   "ConnectionStrings": {
+-    "DefaultConnection": "Server=DESKTOP-OFFICE\\SQL2K19;Database=TicketDismissal;User Id=sa;Password=wwww123;TrustServerCertificate=True;"
++    "DefaultConnection": ""
+   },
+   "JwtSettings": {
+-    "SecretKey": "THIS_IS_A_SUPER_SECRET_KEY_AT_LEAST_32_CHARACTERS_LONG_2026",
++    "SecretKey": "",
+     "Issuer": "TicketDismissalAPI",
+     "Audience": "TicketDismissalClient",
+     "ExpiryMinutes": 60
